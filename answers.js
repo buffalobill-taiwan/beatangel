@@ -95,4 +95,12 @@ const answers = [
       '0d1c5152059fea3eb70d39834ba3fe5d8ec1157720f9b7531145e76567ee0e49',
     ],
   },
+  {
+    code: 'Z5_3_7_8',
+    hashes: [
+      '101399788d622d7c6074383c977d72974a2e42fc101bced0bcb9820e9f4ea870',
+      '8786966d62411d4ecb6cee2145c020a33bfb43ff3d6c456152b8f8c535574ad3',
+      '8adcfe7486b4a29a8798c8b8f619d21cbd3cbd8d8389978d0aba40e06e8ff0c7',
+    ],
+  },
 ];
