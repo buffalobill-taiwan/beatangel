@@ -10,6 +10,13 @@ answers.sort((first, second) =>
   first.code.slice(1).localeCompare(second.code.slice(1), 'en', { numeric: true }),
 );
 
+const angelGuesses = new Set(['laboratory maniac', 'jace, wielder of mysteries']);
+const angelDialog = document.querySelector('#angel-dialog');
+const angelImage = angelDialog.querySelector('img');
+const angelSpeech = document.querySelector('#angel-speech');
+const angelSpeechText = document.querySelector('#angel-speech-text');
+angelDialog.addEventListener('cancel', (event) => event.preventDefault());
+
 const form = document.querySelector('#guess-form');
 const guess = document.querySelector('#guess');
 const progress = document.querySelector('#progress');
@@ -274,8 +281,33 @@ function revealAnswer(entry, answerName, reposition) {
   entry.revealFrame = requestAnimationFrame(waitForScroll);
 }
 
+async function playAngel() {
+  try {
+    await angelImage.decode();
+  } catch {
+    return;
+  }
+
+  angelDialog.showModal();
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    for (let count = 1; count <= 3; count += 1) {
+      angelSpeechText.textContent = 'No!'.repeat(count);
+      angelSpeech.hidden = false;
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  } finally {
+    angelSpeech.hidden = true;
+    angelDialog.close();
+  }
+}
+
+function normalizeCardName(name) {
+  return name.normalize('NFKC').trim().toLowerCase();
+}
+
 async function hashName(name) {
-  const normalized = name.normalize('NFKC').trim().toLowerCase();
+  const normalized = normalizeCardName(name);
   const bytes = new TextEncoder().encode(normalized);
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   return Array.from(new Uint8Array(digest), (byte) =>
@@ -427,14 +459,22 @@ form.addEventListener('submit', async (event) => {
     return;
   }
 
-  if (!globalThis.crypto?.subtle) {
-    feedback.textContent = 'Open the game over HTTPS to check your answer.';
-    return;
-  }
-
   guess.readOnly = true;
   resetProgress.disabled = true;
   try {
+    if (angelGuesses.has(normalizeCardName(name))) {
+      await playAngel();
+      feedback.textContent = 'That card is not an answer.';
+      guess.focus();
+      guess.select();
+      return;
+    }
+
+    if (!globalThis.crypto?.subtle) {
+      feedback.textContent = 'Open the game over HTTPS to check your answer.';
+      return;
+    }
+
     const hash = await hashName(name);
     const answer = answers.find(({ hashes }) => hashes.includes(hash));
 

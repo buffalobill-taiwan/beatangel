@@ -119,6 +119,77 @@ button:enabled:hover {
   color: var(--muted-text);
 }
 
+html:has(#angel-dialog[open]) {
+  overflow: hidden;
+}
+
+#angel-dialog {
+  width: min(24rem, calc(100vw - 2rem), calc((100dvh - 2rem) * 480 / 669));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  container-type: inline-size;
+}
+
+#angel-dialog img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+#angel-dialog::backdrop {
+  background: #000a;
+}
+
+#angel-speech {
+  position: absolute;
+  bottom: 81%;
+  left: 57%;
+  padding: 2cqi;
+  border: 2px solid #111;
+  border-radius: 24%;
+  background: white;
+  color: #111;
+  font: italic 800 4.5cqi/1.2 system-ui, sans-serif;
+  white-space: nowrap;
+}
+
+#angel-speech:not([hidden]) {
+  display: inline-grid;
+  text-align: left;
+}
+
+#angel-speech > span {
+  grid-area: 1 / 1;
+}
+
+#angel-speech > [aria-hidden] {
+  visibility: hidden;
+}
+
+#angel-speech::before,
+#angel-speech::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 3px);
+  left: -5cqi;
+  width: 62%;
+  height: 6cqi;
+}
+
+#angel-speech::before {
+  background: #111;
+  clip-path: polygon(62% 0, 100% 0, 0 100%);
+}
+
+#angel-speech::after {
+  background: white;
+  clip-path: polygon(64% 0, 95% 0, 13% 80%);
+}
+
 #share-dialog {
   box-sizing: border-box;
   inline-size: 42rem;
