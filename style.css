@@ -1,6 +1,6 @@
 :root {
   color-scheme: dark;
-  --page-background: hsl(140, 8.82%, 13.33%);
+  --page-background: hsl(80, 8.82%, 13.33%);
   --surface: #202633;
   --text: #e5e9f0;
   --muted-text: #b9c3d5;
@@ -23,7 +23,7 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: url("./img/angel.jpg") center 10% / cover no-repeat;
+  background: var(--quiz-background-image, none) center 10% / cover no-repeat;
   opacity: 0.07;
 }
 
@@ -119,11 +119,11 @@ button:enabled:hover {
   color: var(--muted-text);
 }
 
-html:has(#angel-dialog[open]) {
+html:has(#emblem-dialog[open]) {
   overflow: hidden;
 }
 
-#angel-dialog {
+#emblem-dialog {
   width: min(24rem, calc(100vw - 2rem), calc((100dvh - 2rem) * 480 / 669));
   max-width: none;
   max-height: none;
@@ -134,20 +134,20 @@ html:has(#angel-dialog[open]) {
   container-type: inline-size;
 }
 
-#angel-dialog img {
+#emblem-dialog img {
   display: block;
   width: 100%;
   height: auto;
 }
 
-#angel-dialog::backdrop {
+#emblem-dialog::backdrop {
   background: #000a;
 }
 
-#angel-speech {
+#emblem-speech {
   position: absolute;
-  bottom: 81%;
-  left: 57%;
+  top: 25%;
+  left: 67%;
   padding: 2cqi;
   border: 2px solid #111;
   border-radius: 24%;
@@ -157,35 +157,35 @@ html:has(#angel-dialog[open]) {
   white-space: nowrap;
 }
 
-#angel-speech:not([hidden]) {
+#emblem-speech:not([hidden]) {
   display: inline-grid;
   text-align: left;
 }
 
-#angel-speech > span {
+#emblem-speech > span {
   grid-area: 1 / 1;
 }
 
-#angel-speech > [aria-hidden] {
+#emblem-speech > [aria-hidden] {
   visibility: hidden;
 }
 
-#angel-speech::before,
-#angel-speech::after {
+#emblem-speech::before,
+#emblem-speech::after {
   content: "";
   position: absolute;
   top: calc(100% - 3px);
-  left: -5cqi;
+  left: -15%;
   width: 62%;
-  height: 6cqi;
+  height: 60%;
 }
 
-#angel-speech::before {
+#emblem-speech::before {
   background: #111;
   clip-path: polygon(62% 0, 100% 0, 0 100%);
 }
 
-#angel-speech::after {
+#emblem-speech::after {
   background: white;
   clip-path: polygon(64% 0, 95% 0, 13% 80%);
 }

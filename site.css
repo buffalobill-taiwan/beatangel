@@ -1,0 +1,16 @@
+:root {
+  --page-background: hsl(140, 8.82%, 13.33%);
+  --quiz-background-image: url("./img/angel.jpg");
+}
+
+#emblem-speech {
+  top: auto;
+  bottom: 81%;
+  left: 57%;
+}
+
+#emblem-speech::before,
+#emblem-speech::after {
+  left: -5cqi;
+  height: 6cqi;
+}

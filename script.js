@@ -1,28 +1,37 @@
 const colorOrder = 'CWUBRGZAL';
-const storageKey = 'beatangel:solved:v1';
+const { title, storageKey, initialFeedback, downloadName, nonono, starterAnswerIds = [] } = quizConfig;
+const nononoGuesses = new Set((nonono?.guesses ?? []).map(normalizeCardName));
+document.title = title;
+document.querySelector('h1').textContent = title;
 
 answers.sort((first, second) =>
   colorOrder.indexOf(first.code[0]) - colorOrder.indexOf(second.code[0]) ||
   first.code.slice(1).localeCompare(second.code.slice(1), 'en', { numeric: true }),
 );
 
-const angelGuesses = new Set(['laboratory maniac', 'jace, wielder of mysteries']);
-const angelDialog = document.querySelector('#angel-dialog');
-const angelImage = angelDialog.querySelector('img');
-const angelSpeech = document.querySelector('#angel-speech');
-const angelSpeechText = document.querySelector('#angel-speech-text');
-angelDialog.addEventListener('cancel', (event) => event.preventDefault());
-
 const form = document.querySelector('#guess-form');
 const guess = document.querySelector('#guess');
 const progress = document.querySelector('#progress');
 const guessPanel = document.querySelector('.guess-panel');
 const feedback = document.querySelector('#feedback');
+feedback.textContent = initialFeedback;
 const answerTable = document.querySelector('#answers');
 const answerBody = document.querySelector('#answers tbody');
 const resetProgress = document.querySelector('#reset-progress');
 const shareProgress = document.querySelector('#share-progress');
 const shareDialog = document.querySelector('#share-dialog');
+const emblemDialog = document.querySelector('#emblem-dialog');
+const emblemImage = emblemDialog.querySelector('img');
+const emblemSpeech = document.querySelector('#emblem-speech');
+const emblemSpeechText = document.querySelector('#emblem-speech-text');
+if (nonono) {
+  emblemDialog.setAttribute('aria-label', nonono.imageAlt || 'Card reaction');
+  emblemImage.alt = nonono.imageAlt || '';
+  emblemImage.hidden = !nonono.image;
+  if (nonono.image) emblemImage.src = nonono.image;
+  emblemSpeech.querySelector('[aria-hidden]').textContent = Array(3).fill('No!').join(nonono.separator ?? ' ');
+}
+emblemDialog.addEventListener('cancel', (event) => event.preventDefault());
 const shareText = document.querySelector('#share-text');
 const shareTabs = Array.from(shareDialog.querySelectorAll('[role="tab"]'));
 const shareImage = document.querySelector('#share-image');
@@ -265,38 +274,37 @@ function revealAnswer(entry, answerName, reposition) {
   entry.revealFrame = requestAnimationFrame(waitForScroll);
 }
 
-async function playAngel() {
-  try {
-    await angelImage.decode();
-  } catch {
-    return;
-  }
-
-  angelDialog.showModal();
-  try {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    for (let count = 1; count <= 3; count += 1) {
-      angelSpeechText.textContent = 'No!'.repeat(count);
-      angelSpeech.hidden = false;
-      await new Promise((resolve) => setTimeout(resolve, 500));
-    }
-  } finally {
-    angelSpeech.hidden = true;
-    angelDialog.close();
-  }
-}
-
 function normalizeCardName(name) {
   return name.normalize('NFKC').trim().toLowerCase();
 }
 
 async function hashName(name) {
-  const normalized = normalizeCardName(name);
-  const bytes = new TextEncoder().encode(normalized);
+  const bytes = new TextEncoder().encode(normalizeCardName(name));
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   return Array.from(new Uint8Array(digest), (byte) =>
     byte.toString(16).padStart(2, '0'),
   ).join('');
+}
+
+async function playEmblem() {
+  try {
+    if (nonono.image) await emblemImage.decode();
+  } catch {
+    return;
+  }
+
+  emblemDialog.showModal();
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    for (let count = 1; count <= 3; count += 1) {
+      emblemSpeechText.textContent = Array(count).fill('No!').join(nonono.separator ?? ' ');
+      emblemSpeech.hidden = false;
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  } finally {
+    emblemSpeech.hidden = true;
+    emblemDialog.close();
+  }
 }
 
 if (answers.length > 0) {
@@ -305,6 +313,8 @@ if (answers.length > 0) {
   updateProgress();
   if (solved.size === answers.length) {
     feedback.textContent = 'You found every answer!';
+  } else if (starterAnswerIds.length > 0 && starterAnswerIds.every((id) => solved.has(id))) {
+    feedback.textContent = 'Input the Cardname';
   }
 }
 
@@ -387,7 +397,7 @@ downloadProgress.addEventListener('click', () => {
     if (url === 'data:,') throw new Error('Empty PNG');
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'beatangel-progress.png';
+    link.download = downloadName;
     link.click();
     shareImageError.hidden = true;
   } catch {
@@ -444,8 +454,8 @@ form.addEventListener('submit', async (event) => {
   guess.readOnly = true;
   resetProgress.disabled = true;
   try {
-    if (angelGuesses.has(normalizeCardName(name))) {
-      await playAngel();
+    if (nononoGuesses.has(normalizeCardName(name))) {
+      await playEmblem();
       feedback.textContent = 'That card is not an answer.';
       guess.focus();
       guess.select();
